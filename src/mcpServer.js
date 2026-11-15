@@ -33,6 +33,9 @@ function denied(config, permission, toolName) {
   };
 }
 
+const MCP_OFF_MESSAGE =
+  'MCP access is switched off for this Fredy account. It can be turned back on in Fredy under Settings → MCP server.';
+
 const BRIDGE_INSTRUCTIONS =
   'This server is Fredy (a real-estate search tool) behind fredy-mcp-bridge. It offers Fredy\'s own tools plus extra bridge tools, ' +
   'depending on what the user allowed for this connection. ' +
@@ -83,6 +86,17 @@ export function createMcpHandler({ db, fredy, upstream, config }) {
       if (identity.userId !== grant.user_id) {
         throw new McpError(ErrorCode.InvalidRequest, 'The Fredy account behind this connection has changed. Please reconnect.');
       }
+      // Fredys Schalter „MCP-Server“: aus heißt aus – auch für die Zusatz-Tools der Bridge.
+      let mcpOff = false;
+      try {
+        mcpOff = !(await fredy.mcpEnabled(identity.username));
+      } catch (error) {
+        log.warn(`Could not read Fredy's MCP switch for ${identity.username}: ${error.message}`);
+      }
+      if (mcpOff) {
+        context = { identity, mcpOff: true, permissions: new Set(), blocked: new Set(), upstreamTools: [], upstreamError: null };
+        return context;
+      }
       const fresh = db.prepare('SELECT * FROM grants WHERE id = ?').get(grant.id);
       const permissions = effectivePermissions(db, fresh, identity);
       const blocked = new Set(JSON.parse(fresh.blocked_tools || '[]'));
@@ -125,7 +139,8 @@ export function createMcpHandler({ db, fredy, upstream, config }) {
 
     server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const { name, arguments: args } = request.params;
-      const { identity, permissions, blocked, upstreamTools, upstreamError } = await resolve();
+      const { identity, permissions, blocked, upstreamTools, upstreamError, mcpOff } = await resolve();
+      if (mcpOff) return { content: [{ type: 'text', text: MCP_OFF_MESSAGE }], isError: true };
       const fromFredy = upstreamTools.find((t) => t.name === name);
 
       if (fromFredy) {

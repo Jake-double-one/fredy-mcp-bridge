@@ -159,5 +159,6 @@
   "perm.applicant.read.label": "Voir le profil de candidat",
   "perm.applicant.read.desc": "Lire votre profil de candidat et vos modèles de lettre, et prévisualiser des lettres de candidature.",
   "perm.applicant.write.label": "Modifier le profil et les modèles",
-  "perm.applicant.write.desc": "Modifier votre profil de candidat et rédiger vos propres modèles de lettre de candidature."
+  "perm.applicant.write.desc": "Modifier votre profil de candidat et rédiger vos propres modèles de lettre de candidature.",
+  "dash.mcpOff": "L'accès MCP est désactivé pour votre compte Fredy (Fredy → Paramètres → Serveur MCP). Tant qu'il reste désactivé, vos connexions via le bridge ne fonctionnent pas non plus – extras du bridge compris."
 }

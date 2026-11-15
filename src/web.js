@@ -260,6 +260,8 @@ export function createWebRouter({ db, fredy, upstream, oauth, config }) {
     } catch {
       proxyOk = null;
     }
+    // Fredys Schalter „MCP-Server“: aus heißt, auch die Verbindungen über die Bridge liefern nichts.
+    const mcpOff = proxyOk ? !(await fredy.mcpEnabled(req.user.username).catch(() => true)) : false;
     const ceilings = Object.fromEntries(Object.keys(ROLES).map((role) => [role, getRolePolicy(db, role)]));
     const versions = req.user.isAdmin ? await loadVersions(req.user.username) : null;
     res.send(
@@ -271,6 +273,7 @@ export function createWebRouter({ db, fredy, upstream, oauth, config }) {
         otherGrants,
         ceilings,
         proxyOk,
+        mcpOff,
         checks,
         versions,
         flash: FLASH[req.query.ok] || null,

@@ -257,7 +257,7 @@ function statusList(i, checks) {
     .join('')}</ul>`;
 }
 
-export function dashboardPage(i, { user, csrf, mcpUrl, myGrants, otherGrants, ceilings, proxyOk, checks, versions, flash }) {
+export function dashboardPage(i, { user, csrf, mcpUrl, myGrants, otherGrants, ceilings, proxyOk, mcpOff, checks, versions, flash }) {
   const mine = myGrants.length
     ? myGrants.map((g) => connectionBlock(i, g, ceilings[user.isAdmin ? 'admin' : 'user'], csrf, false)).join('')
     : `<p class="muted">${th(i, 'dash.mineEmpty')}</p>`;
@@ -285,6 +285,7 @@ ${
     ? `<div class="alert bad">${th(i, 'dash.proxyWarning')} ${th(i, user.isAdmin ? 'dash.proxyWarningAdmin' : 'dash.proxyWarningUser')}</div>`
     : ''
 }
+${mcpOff ? `<div class="alert bad">${th(i, 'dash.mcpOff')}</div>` : ''}
 <div class="card"><h1>${th(i, 'dash.connectorTitle')}</h1>
 <p class="lead">${th(i, 'dash.connectorLead', { path: `<em>${th(i, 'dash.connectorPath')}</em>` })}</p>
 <div class="copy"><input type="text" id="mcpurl" value="${esc(mcpUrl)}" readonly>

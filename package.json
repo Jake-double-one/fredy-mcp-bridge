@@ -1,6 +1,6 @@
 {
   "name": "fredy-mcp-bridge",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Update-resistenter MCP-Sidecar f\u00fcr Fredy: reicht Fredys MCP-Tools durch und erg\u00e4nzt eigene Tools, mit OAuth und Rechten pro Verbindung.",
   "type": "module",
@@ -16,7 +16,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "better-sqlite3": "^13.0.3",
+    "better-sqlite3": "^13.2.0",
     "express": "^5.3.0"
   }
 }

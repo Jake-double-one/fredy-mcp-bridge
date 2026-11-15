@@ -44,6 +44,10 @@ MCP-Client (Claude.ai, ChatGPT, …)
 - **Sprachen wie Fredy:** Englisch (Standard), Deutsch, Spanisch, Französisch, Italienisch. Nach dem
   Login folgt die Oberfläche der Sprache im Fredy-Profil; Änderungen dort greifen innerhalb einer
   Minute. Ohne gewählte Sprache – oder bei einer Sprache, die die Bridge nicht kennt – Englisch.
+- **Fredys MCP-Schalter gilt auch hier:** Schaltet ein Benutzer in Fredy unter *Einstellungen →
+  MCP-Server* den Zugang für sein Konto aus, bietet die Bridge ihm keine Tools mehr an – auch nicht
+  ihre Zusätze, die sonst über die REST-API daran vorbeiliefen. In Fredy einzeln gesperrte Tools
+  verschwinden automatisch auch aus der Bridge.
 - **Fredy entscheidet über Sichtbarkeit:** Jeder Aufruf läuft über Fredys Reverse-Proxy-Anmeldung als
   genau der verbundene Benutzer. Eigene/geteilte Jobs, Admin-Rechte und Demo-Modus prüft Fredy selbst.
 

@@ -17,8 +17,9 @@ import { VERSION } from './version.js';
 
 const SESSION_COOKIE = 'fredy-admin-session';
 const IDENTITY_TTL_MS = 60 * 1000;
-const LANGUAGE_TTL_MS = 60 * 1000;
 const TOOLS_TTL_MS = 60 * 1000;
+const IDLE_RECONNECT_MS = 20 * 60 * 1000;
+const SETTINGS_TTL_MS = 60 * 1000;
 
 export class FredyError extends Error {
   constructor(message, status) {
@@ -54,7 +55,7 @@ export class FredyClient {
     // anzulegen (sonst landet jeder Tool-Aufruf als eigener Login in Fredys Log).
     this.cookieJar = new Map();
     this.identityCache = new Map();
-    this.languageCache = new Map();
+    this.settingsCache = new Map();
   }
 
   url(path) {
@@ -145,18 +146,34 @@ export class FredyClient {
 
   forgetIdentity(username) {
     this.identityCache.delete(username);
-    this.languageCache.delete(username);
+    this.settingsCache.delete(username);
+  }
+
+  /** Benutzereinstellungen aus Fredy, eine Minute zwischengespeichert. */
+  async userSettings(username) {
+    const cached = this.settingsCache.get(username);
+    if (cached && cached.expires > Date.now()) return cached.settings;
+    const { status, data } = await this.asUser(username, 'GET', '/api/user/settings');
+    if (status !== 200) throw new FredyError(`Fredy answered with status ${status}.`, status);
+    const settings = data && typeof data === 'object' ? data : {};
+    this.settingsCache.set(username, { settings, expires: Date.now() + SETTINGS_TTL_MS });
+    return settings;
   }
 
   /** Sprache aus dem Fredy-Profil des Benutzers (oder null, wenn keine gewählt ist). */
   async languageOf(username) {
-    const cached = this.languageCache.get(username);
-    if (cached && cached.expires > Date.now()) return cached.language;
-    const { status, data } = await this.asUser(username, 'GET', '/api/user/settings');
-    if (status !== 200) throw new FredyError(`Fredy answered with status ${status}.`, status);
-    const language = typeof data?.language === 'string' ? data.language : null;
-    this.languageCache.set(username, { language, expires: Date.now() + LANGUAGE_TTL_MS });
-    return language;
+    const { language } = await this.userSettings(username);
+    return typeof language === 'string' ? language : null;
+  }
+
+  /**
+   * Fredys Schalter „MCP-Server“ (seit Fredy 31, Einstellungen → MCP-Server). Ist er für ein Konto
+   * aus, gilt das auch für die Bridge – auch für ihre Zusatz-Tools, die sonst über die REST-API
+   * an ihm vorbeiliefen. Ältere Fredy-Versionen kennen den Schalter nicht: dann gilt „an“.
+   */
+  async mcpEnabled(username) {
+    const { mcp_server: mcpServer } = await this.userSettings(username);
+    return mcpServer?.enabled !== false;
   }
 
   /** Welcher Fredy-Admin darf die MCP-Tokens anderer Benutzer abholen? */
@@ -191,8 +208,12 @@ export class FredyClient {
  * aus: unbekannte/abgelaufene MCP-Sitzung (404), abgelehntes Token (401) oder gar keine Verbindung.
  * So wird ein Schreib-Tool nie doppelt ausgeführt.
  */
-function isConnectionError(error) {
+export function isConnectionError(error) {
   if (error?.code === 401 || error?.code === 404) return true;
+  // Fredy kennt die Sitzung nicht mehr (Neustart, oder seit Fredy 31 nach 30 Minuten Leerlauf
+  // geschlossen). Fredy legt dann eine neue, nicht initialisierte Sitzung an und antwortet mit 400 –
+  // der Aufruf selbst wurde nicht ausgeführt, ein zweiter Versuch ist also sicher.
+  if (error?.code === 400 && /not initialized|session/i.test(String(error?.message))) return true;
   const cause = error?.cause?.code || error?.code;
   return ['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN'].includes(cause);
 }
@@ -205,6 +226,7 @@ export class UpstreamPool {
     this.fredy = fredy;
     this.config = config;
     this.connections = new Map();
+    this.lastUsed = new Map();
     // Fredys eigene Anleitung für Clients („instructions“ aus initialize). Sie ist für alle
     // Benutzer gleich und wird an die Clients der Bridge weitergereicht.
     this.instructions = null;
@@ -216,12 +238,28 @@ export class UpstreamPool {
     const transport = new StreamableHTTPClientTransport(new URL(`${this.config.fredyUrl}/api/mcp`), {
       requestInit: { headers: { Authorization: `Bearer ${token}` } },
     });
-    await client.connect(transport);
+    try {
+      await client.connect(transport);
+    } catch (error) {
+      // Seit Fredy 31 kann jeder Benutzer den MCP-Zugang für sein Konto abschalten: dann 403.
+      if (error?.code === 403) {
+        throw new FredyError(
+          `Fredy's MCP server is switched off for the Fredy account "${identity.username}" (Fredy → Settings → MCP server).`,
+          403,
+        );
+      }
+      throw error;
+    }
     this.instructions = client.getInstructions() || this.instructions;
     return { client, tools: null, toolsExpires: 0 };
   }
 
   async connection(identity) {
+    // Fredy schließt Sitzungen nach 30 Minuten ohne Nutzung. Lieber vorher selbst neu verbinden,
+    // als den nächsten Aufruf in eine geschlossene Sitzung laufen zu lassen.
+    const last = this.lastUsed.get(identity.userId);
+    if (last && Date.now() - last > IDLE_RECONNECT_MS) await this.drop(identity);
+    this.lastUsed.set(identity.userId, Date.now());
     let entry = this.connections.get(identity.userId);
     if (!entry) {
       entry = this.connect(identity);

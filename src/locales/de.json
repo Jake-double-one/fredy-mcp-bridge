@@ -159,5 +159,6 @@
   "perm.applicant.read.label": "Bewerberprofil ansehen",
   "perm.applicant.read.desc": "Dein Bewerberprofil und deine Anschreiben-Vorlagen lesen und Anschreiben in der Vorschau ansehen.",
   "perm.applicant.write.label": "Bewerberprofil und Vorlagen ändern",
-  "perm.applicant.write.desc": "Dein Bewerberprofil ändern und eigene Anschreiben-Vorlagen schreiben."
+  "perm.applicant.write.desc": "Dein Bewerberprofil ändern und eigene Anschreiben-Vorlagen schreiben.",
+  "dash.mcpOff": "Der MCP-Zugang ist für dein Fredy-Konto ausgeschaltet (Fredy → Einstellungen → MCP-Server). Solange er aus ist, funktionieren auch deine Verbindungen über die Bridge nicht – einschließlich der Bridge-Zusätze."
 }

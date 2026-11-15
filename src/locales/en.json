@@ -159,5 +159,6 @@
   "perm.applicant.read.label": "View applicant profile",
   "perm.applicant.read.desc": "Read your applicant profile and letter templates and preview application letters.",
   "perm.applicant.write.label": "Change applicant profile and templates",
-  "perm.applicant.write.desc": "Change your applicant profile and write your own application letter templates."
+  "perm.applicant.write.desc": "Change your applicant profile and write your own application letter templates.",
+  "dash.mcpOff": "MCP access is switched off for your Fredy account (Fredy → Settings → MCP server). As long as it is off, your connections through the bridge do not work either – the bridge extras included."
 }

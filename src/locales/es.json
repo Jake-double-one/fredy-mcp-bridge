@@ -159,5 +159,6 @@
   "perm.applicant.read.label": "Ver el perfil de solicitante",
   "perm.applicant.read.desc": "Leer tu perfil de solicitante y tus plantillas de carta y ver cartas de solicitud en vista previa.",
   "perm.applicant.write.label": "Cambiar el perfil y las plantillas",
-  "perm.applicant.write.desc": "Cambiar tu perfil de solicitante y escribir tus propias plantillas de carta de solicitud."
+  "perm.applicant.write.desc": "Cambiar tu perfil de solicitante y escribir tus propias plantillas de carta de solicitud.",
+  "dash.mcpOff": "El acceso MCP está desactivado para tu cuenta de Fredy (Fredy → Ajustes → Servidor MCP). Mientras siga desactivado, tus conexiones a través del bridge tampoco funcionan, incluidos los extras del bridge."
 }
