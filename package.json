@@ -1,6 +1,6 @@
 {
   "name": "fredy-mcp-bridge",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "private": true,
   "description": "Update-resistenter MCP-Sidecar für Fredy: reicht Fredys MCP-Tools durch und ergänzt eigene Tools, mit OAuth und Rechten pro Verbindung.",
   "type": "module",

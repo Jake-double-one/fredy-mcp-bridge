@@ -19,18 +19,18 @@ MCP-Client (Claude.ai, ChatGPT, …)
 
 - **Durchreichen:** Alle Tools von Fredys MCP erscheinen unverändert – auch solche, die Fredy künftig
   neu mitbringt.
-- **Ergänzen:** Inserate löschen (ausblenden) und wiederherstellen, endgültig löschen,
-  Bewerbungsstatus, Betrugsmarkierung, Suchjob starten, Suchjob aktivieren/pausieren,
-  Finanzprofil (Fredys Finanzierung) ansehen und gezielt ändern, Inseratsdetails beim Portal
-  nachladen (wie „Aktualisieren“ bei der Beschreibung; gebremst auf einen Abruf gleichzeitig und
-  `DETAILS_REFRESH_PER_HOUR` pro Stunde, Standard 20).
-- **Preisverlauf** eines Inserats abrufen (inkl. Veränderung seit dem Fund).
-- **Orte für Fahrzeiten** ansehen, hinzufügen, ändern, umbenennen und entfernen – feste Adressen
-  (Arbeit, eine bestimmte Schule) oder Ortstypen wie „nächste Schule“, die Fredy pro Inserat sucht;
-  jeweils mit Verkehrsmittel und Abfahrtszeit. Dazu **exakte Fahrzeiten** für einzelne Inserate
-  (gebremst über `TRAVEL_TIMES_PER_HOUR`, Standard 30).
-- **Bewerberprofil und Anschreiben-Vorlagen** ansehen und ändern; Vorlagen-Entwürfe lassen sich mit
-  dem echten Profil in der Vorschau prüfen, Tippfehler in Platzhaltern werden gemeldet.
+- **Ergänzen**, was Fredys MCP (Stand Fredy 32) nicht selbst kann:
+  - ausgeblendete Inserate auflisten und wiederherstellen (`list_hidden_listings`,
+    `restore_listings`),
+  - Betrugsmarkierung setzen oder zurücknehmen (`set_listing_scam`),
+  - Inseratsdetails beim Portal nachladen wie „Aktualisieren“ bei der Beschreibung
+    (`refresh_listing_details`; gebremst auf einen Abruf gleichzeitig und
+    `DETAILS_REFRESH_PER_HOUR` pro Stunde, Standard 20),
+  - Preisverlauf eines Inserats (`get_price_history`, inkl. Veränderung seit dem Fund),
+  - exakte Verbindung von einem Inserat zu den eigenen Orten – Linien, Umstiege, Fußwege
+    (`get_travel_times`; gebremst über `TRAVEL_TIMES_PER_HOUR`, Standard 30),
+  - eigene Anschreiben-Vorlagen ansehen, in der Vorschau prüfen und speichern
+    (`preview_application_template`, `set_application_template`).
 - **OAuth für Remote-Connectoren** mit eigener Login-Seite – angemeldet wird mit dem **Fredy-Konto**.
 - **Zugangs-Tokens für Clients ohne OAuth** (OpenClaw, n8n, Skripte): auf der Übersicht erzeugen,
   mit Rechten und Gültigkeit (30/90/365 Tage oder ohne Ablauf). Ein Token ist eine normale Verbindung
@@ -51,13 +51,23 @@ MCP-Client (Claude.ai, ChatGPT, …)
 - **Fredy entscheidet über Sichtbarkeit:** Jeder Aufruf läuft über Fredys Reverse-Proxy-Anmeldung als
   genau der verbundene Benutzer. Eigene/geteilte Jobs, Admin-Rechte und Demo-Modus prüft Fredy selbst.
 
-### Löschen vs. endgültig löschen
+### Was Fredy seit Version 32 selbst kann
 
-| Tool | Wirkung | Kommt beim nächsten Suchlauf wieder? |
-|---|---|---|
-| `hide_listings` | wie „Löschen“ in der Fredy-Oberfläche (ausblenden) | **nein** – Fredy kennt das Inserat weiter |
-| `restore_listings` | holt ausgeblendete Inserate zurück | – |
-| `delete_listings_permanently` | entfernt den Datensatz komplett | **ja**, wenn das Inserat noch online ist |
+Die Bridge bringt nur mit, was Fredy fehlt. Mit Fredy 32 sind deshalb diese Bridge-Tools entfallen;
+Fredys eigene Tools werden wie alle anderen durchgereicht und hängen an „Fredy: Schreiben“ bzw.
+„Fredy: Lesen“:
+
+| Früher in der Bridge | Jetzt in Fredy |
+|---|---|
+| `hide_listings`, `delete_listings_permanently` | `delete_listing` (ausblenden; mit `hard: true` endgültig) |
+| `set_listing_status`, `run_job`, `set_job_enabled` | gleichnamige Fredy-Tools |
+| `get_finance_profile`, `update_finance_profile` | `get_user_settings`, `update_user_settings` |
+| `get_places`, `set_place`, `remove_place` | `get_user_settings`, `update_user_settings` (`homeAddresses`) |
+| `get_applicant_profile`, `update_applicant_profile` | `get_user_settings`, `update_user_settings` |
+
+Die Bridge setzt damit **Fredy 32 oder neuer** voraus. Wer einzelne Fredy-Tools nicht freigeben
+möchte (z. B. `delete_job`), sperrt sie pro Verbindung auf der Bridge-Seite oder pro Konto in Fredy
+unter *Einstellungen → MCP-Server*.
 
 ## Einrichtung
 
@@ -114,8 +124,8 @@ drei Prüfungen grün sein. Danach im MCP-Client die Connector-URL `https://<bri
   bei Änderungen (`!!! Self-test …`), Details stehen unter *Zustand*.
 - **Versionen:** Unter *Zustand* (Admins) stehen Bridge-Version, Commit, Build-Datum und Fredys
   Version, jeweils mit Hinweis, wenn es Neueres gibt; die Fußzeile zeigt die Bridge-Version.
-- **Wenn Fredy die Zusätze selbst mitbringt:** Ein gleichnamiges Fredy-Tool ersetzt automatisch das
-  Bridge-Tool.
+- **Wenn Fredy weitere Zusätze selbst mitbringt:** Ein gleichnamiges Fredy-Tool ersetzt automatisch
+  das Bridge-Tool; das Bridge-Tool wird danach aus der Bridge entfernt.
 - **Tokens:** Access-Token 1 h, Refresh-Token 30 Tage (rotierend; ein wiederverwendeter alter
   Refresh-Token widerruft die Token-Familie).
 

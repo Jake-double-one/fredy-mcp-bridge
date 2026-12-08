@@ -37,12 +37,12 @@ const MCP_OFF_MESSAGE =
   'MCP access is switched off for this Fredy account. It can be turned back on in Fredy under Settings → MCP server.';
 
 const BRIDGE_INSTRUCTIONS =
-  'This server is Fredy (a real-estate search tool) behind fredy-mcp-bridge. It offers Fredy\'s own tools plus extra bridge tools, ' +
+  'This server is Fredy (a real-estate search tool) behind fredy-mcp-bridge. It offers Fredy\'s own tools plus a few extra bridge tools, ' +
   'depending on what the user allowed for this connection. ' +
-  'To delete listings use hide_listings: hidden listings do not come back with future searches and can be restored with restore_listings. ' +
-  'Only use delete_listings_permanently when the user explicitly asks for permanent deletion. ' +
+  'Bridge extras: list_hidden_listings and restore_listings find and bring back listings hidden with delete_listing; ' +
+  'set_listing_scam overrides the scam verdict; get_price_history shows price changes; get_travel_times gives the exact journey for one listing; ' +
+  'preview_application_template and set_application_template manage the user\'s own letter templates. ' +
   'refresh_listing_details contacts the portal: use it for single listings whose description is cut off, never in bulk. ' +
-  'update_finance_profile changes only the fields passed; read get_finance_profile first when unsure. ' +
   'If a tool is missing or refused, the user can enable it on the bridge page.';
 
 /** Hinweise der Bridge plus Fredys eigene Anleitung, damit Clients beide Tool-Sätze richtig nutzen. */

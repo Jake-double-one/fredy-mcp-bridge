@@ -27,7 +27,7 @@ function setup() {
   db.prepare(
     `INSERT INTO grants (id, user_id, username, client_id, client_name, permissions, created_at, updated_at)
      VALUES ('g1', 'u1', 'bob', 'c1', 'Claude', ?, ?, ?)`,
-  ).run(JSON.stringify(['fredy.read', 'listings.hide', 'listings.hard_delete']), now(), now());
+  ).run(JSON.stringify(['fredy.read', 'listings.restore', 'templates.write']), now(), now());
   return { db, oauth, client };
 }
 
@@ -80,10 +80,11 @@ test('revoking the grant kills its tokens immediately', async () => {
 test('effective permissions are grant ∩ role ceiling, evaluated live', () => {
   const { db } = setup();
   const grant = db.prepare("SELECT * FROM grants WHERE id = 'g1'").get();
+  setRolePolicy(db, 'user', ['fredy.read', 'fredy.write', 'listings.restore']);
   const asUser = effectivePermissions(db, grant, { isAdmin: false });
-  assert.deepEqual([...asUser].sort(), ['fredy.read', 'listings.hide']);
+  assert.deepEqual([...asUser].sort(), ['fredy.read', 'listings.restore']);
   const asAdmin = effectivePermissions(db, grant, { isAdmin: true });
-  assert.ok(asAdmin.has('listings.hard_delete'));
+  assert.ok(asAdmin.has('templates.write'));
   setRolePolicy(db, 'admin', ['fredy.read']);
   assert.deepEqual([...effectivePermissions(db, grant, { isAdmin: true })], ['fredy.read']);
 });
@@ -93,4 +94,24 @@ test('defaults: Fredy features on, bridge extras off', () => {
   assert.equal(permissionForFredyTool({ annotations: { readOnlyHint: true } }), 'fredy.read');
   assert.equal(permissionForFredyTool({ annotations: { readOnlyHint: false } }), 'fredy.write');
   assert.equal(permissionForFredyTool({}), 'fredy.write');
+});
+
+test('migration drops permissions for tools Fredy has itself and renames the rest', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fmb-'));
+  let db = openDatabase(dir);
+  const old = ['fredy.read', 'fredy.write', 'listings.hide', 'listings.hard_delete', 'listings.status', 'listings.scam', 'jobs.run', 'jobs.toggle', 'finance.read', 'finance.write', 'places.read', 'places.write', 'applicant.read', 'applicant.write'];
+  const insert = db.prepare(
+    `INSERT INTO grants (id, user_id, username, client_id, client_name, permissions, created_at, updated_at) VALUES (?, 'u1', 'bob', ?, 'Claude', ?, 1, 1)`,
+  );
+  insert.run('g1', 'c1', JSON.stringify(old));
+  insert.run('g2', 'c2', JSON.stringify(['jobs.run', 'listings.hard_delete']));
+  db.prepare("INSERT INTO role_policies (role, allowed) VALUES ('user', ?)").run(JSON.stringify(['fredy.read', 'listings.hide', 'finance.read', 'applicant.read']));
+  db.pragma('user_version = 7');
+  db.close();
+
+  db = openDatabase(dir);
+  const permissionsOf = (id) => JSON.parse(db.prepare('SELECT permissions FROM grants WHERE id = ?').get(id).permissions);
+  assert.deepEqual(permissionsOf('g1'), ['fredy.read', 'fredy.write', 'listings.restore', 'listings.scam', 'listings.travel_times', 'templates.read', 'templates.write']);
+  assert.deepEqual(permissionsOf('g2'), []);
+  assert.deepEqual(JSON.parse(db.prepare("SELECT allowed FROM role_policies WHERE role = 'user'").get().allowed), ['fredy.read', 'listings.restore', 'templates.read']);
 });

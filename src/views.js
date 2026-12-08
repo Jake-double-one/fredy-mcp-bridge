@@ -77,7 +77,6 @@ input[type=text],input[type=password],select.select{display:block;width:100%;mar
 .perms .title{font-weight:600}
 .perms .desc{color:var(--muted);font-size:13px}
 .perms li.locked{opacity:.55}
-.perms li.danger .title{color:var(--bad)}
 .section-label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
 code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
 .copy{display:flex;gap:8px}
@@ -176,7 +175,7 @@ function permissionItems(i, { ceiling, selected }) {
         .map((p) => {
           const allowed = ceiling.includes(p.key);
           const checked = allowed && selected.includes(p.key);
-          return `<li class="${allowed ? '' : 'locked'} ${p.danger ? 'danger' : ''}"><label>
+          return `<li class="${allowed ? '' : 'locked'}"><label>
 <input type="checkbox" name="perm" value="${esc(p.key)}" ${checked ? 'checked' : ''} ${allowed ? '' : 'disabled'}>
 <span><span class="title">${th(i, `perm.${p.key}.label`)}</span><br><span class="desc">${th(i, `perm.${p.key}.desc`, PERM_VARS)}${
             allowed ? '' : ` <strong>${th(i, 'perm.lockedByRole')}</strong>`

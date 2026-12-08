@@ -1,5 +1,5 @@
 /*
- * Selbsttest gegen Fredy. Läuft beim Start, danach stündlich und auf der Admin-Übersicht.
+ * Selbsttest gegen Fredy. Läuft beim Start, danach alle paar Minuten und auf der Admin-Übersicht.
  *
  * Fredys REST-API ist intern und unversioniert. Statt still kaputtzugehen, prüft die Bridge, ob
  * jeder genutzte Endpunkt noch existiert: Ohne Anmeldung antwortet ein vorhandener, geschützter
@@ -14,22 +14,14 @@ import { translator } from './i18n.js';
 import { log } from './log.js';
 
 const ENDPOINTS = [
-  ['DELETE', '/api/listings'],
   ['POST', '/api/listings/restore'],
   ['GET', '/api/listings/table'],
-  ['POST', '/api/listings/selftest/status'],
   ['POST', '/api/listings/selftest/scam'],
   ['POST', '/api/listings/selftest/details'],
-  ['POST', '/api/jobs/selftest/run'],
-  ['PUT', '/api/jobs/selftest/status'],
+  ['GET', '/api/listings/selftest/priceHistory'],
+  ['GET', '/api/transit/travel-times'],
   ['GET', '/api/admin/users/selftest/mcp-token'],
   ['GET', '/api/user/settings'],
-  ['POST', '/api/user/settings/finance-profile'],
-  ['GET', '/api/finance/profile-summary'],
-  ['GET', '/api/listings/selftest/priceHistory'],
-  ['POST', '/api/user/settings/home-address'],
-  ['GET', '/api/transit/travel-times'],
-  ['POST', '/api/user/settings/applicant-profile'],
   ['POST', '/api/user/settings/application-templates'],
   ['POST', '/api/user/settings/application-preview'],
   ['POST', '/api/mcp'],

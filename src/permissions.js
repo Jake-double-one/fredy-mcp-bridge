@@ -4,7 +4,8 @@
  * Regeln:
  * - Was Fredy selbst per MCP anbietet, ist beim Verbinden standardmäßig an – auch Tools, die
  *   upstream später dazukommen. Einzelne Fredy-Tools lassen sich pro Verbindung sperren.
- * - Alles, was die Bridge zusätzlich mitbringt, ist standardmäßig aus (Opt-in).
+ * - Alles, was die Bridge zusätzlich mitbringt, ist standardmäßig aus (Opt-in). Das ist nur noch,
+ *   was Fredy nicht selbst kann – kommt ein Tool in Fredy an, entfällt Tool und Recht hier.
  * - Pro Fredy-Rolle (Admin / Benutzer) legt ein Admin eine Obergrenze fest. Wirksam ist immer
  *   Verbindung ∩ Obergrenze der Rolle, die der Benutzer *jetzt gerade* in Fredy hat.
  * - Was ein Benutzer in Fredy sehen und ändern darf, entscheidet weiterhin Fredy selbst.
@@ -22,61 +23,14 @@ export const PERMISSIONS = [
     source: 'fredy',
     defaultOn: true,
   },
-  {
-    key: 'listings.hide',
-    source: 'bridge',
-    defaultOn: false,
-  },
-  {
-    key: 'listings.hard_delete',
-    source: 'bridge',
-    defaultOn: false,
-    danger: true,
-  },
-  {
-    key: 'listings.status',
-    source: 'bridge',
-    defaultOn: false,
-  },
-  {
-    key: 'listings.scam',
-    source: 'bridge',
-    defaultOn: false,
-  },
-  {
-    key: 'listings.details',
-    source: 'bridge',
-    defaultOn: false,
-  },
-  {
-    key: 'listings.price_history',
-    source: 'bridge',
-    defaultOn: false,
-  },
-  {
-    key: 'jobs.run',
-    source: 'bridge',
-    defaultOn: false,
-  },
-  {
-    key: 'jobs.toggle',
-    source: 'bridge',
-    defaultOn: false,
-  },
-  {
-    key: 'finance.read',
-    source: 'bridge',
-    defaultOn: false,
-  },
-  {
-    key: 'finance.write',
-    source: 'bridge',
-    defaultOn: false,
-  },
-  { key: 'places.read', source: 'bridge', defaultOn: false },
-  { key: 'places.write', source: 'bridge', defaultOn: false },
-  { key: 'applicant.read', source: 'bridge', defaultOn: false },
-  { key: 'applicant.write', source: 'bridge', defaultOn: false },
+  // Ausgeblendete Inserate auflisten und zurückholen (das Ausblenden selbst kann Fredy: delete_listing).
+  { key: 'listings.restore', source: 'bridge', defaultOn: false },
+  { key: 'listings.scam', source: 'bridge', defaultOn: false },
+  { key: 'listings.details', source: 'bridge', defaultOn: false },
+  { key: 'listings.price_history', source: 'bridge', defaultOn: false },
+  { key: 'listings.travel_times', source: 'bridge', defaultOn: false },
+  { key: 'templates.read', source: 'bridge', defaultOn: false },
+  { key: 'templates.write', source: 'bridge', defaultOn: false },
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);
@@ -85,13 +39,13 @@ const KNOWN = new Set(PERMISSION_KEYS);
 /** Fredy kennt genau zwei Rollen. Texte stehen in den Sprachdateien (roles.admin / roles.user). */
 export const ROLES = { admin: 'admin', user: 'user' };
 
-// Rechte, die nur die eigenen Daten des Benutzers betreffen – für alle Rollen erlaubt.
-const NEW_OWN_DATA = ['listings.price_history', 'places.read', 'places.write', 'applicant.read', 'applicant.write'];
-
-/** Ausgangswerte der Rollen-Obergrenzen, solange ein Admin nichts anderes eingestellt hat. */
+/**
+ * Ausgangswerte der Rollen-Obergrenzen, solange ein Admin nichts anderes eingestellt hat. Alle
+ * Zusatz-Tools betreffen nur die eigenen Daten des Benutzers, deshalb darf jede Rolle alles.
+ */
 export const DEFAULT_ROLE_POLICIES = {
   admin: [...PERMISSION_KEYS],
-  user: ['fredy.read', 'fredy.write', 'listings.hide', 'listings.status', 'listings.scam', 'listings.details', 'finance.read', 'finance.write', ...NEW_OWN_DATA],
+  user: [...PERMISSION_KEYS],
 };
 
 export function sanitizePermissions(list) {

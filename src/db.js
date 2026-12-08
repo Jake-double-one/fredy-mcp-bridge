@@ -10,6 +10,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import Database from 'better-sqlite3';
 
+const RENAMED_PERMISSIONS = {
+  'listings.hide': 'listings.restore',
+  'places.read': 'listings.travel_times',
+  'applicant.read': 'templates.read',
+  'applicant.write': 'templates.write',
+};
+const REMOVED_PERMISSIONS = ['listings.hard_delete', 'listings.status', 'jobs.run', 'jobs.toggle', 'finance.read', 'finance.write', 'places.write'];
+
 const MIGRATIONS = [
   `
   CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -104,6 +112,18 @@ const MIGRATIONS = [
   `,
   // Preisverlauf, Orte/Fahrzeiten, Bewerberprofil: in bestehenden Obergrenzen erlauben (Opt-in pro Verbindung).
   `UPDATE role_policies SET allowed = json_insert(allowed, '$[#]', 'listings.price_history', '$[#]', 'places.read', '$[#]', 'places.write', '$[#]', 'applicant.read', '$[#]', 'applicant.write');`,
+  // Fredy 32 kann Ausblenden/Löschen, Status, Jobs, Finanzprofil, Orte und Bewerberprofil selbst –
+  // die Bridge-Tools dazu sind entfernt. Rechte, deren Tools zum Teil bleiben, werden umbenannt
+  // (wer sie eingeschaltet hatte, behält den Rest), die übrigen gelöscht.
+  ...['grants.permissions', 'role_policies.allowed'].map((target) => {
+    const [table, column] = target.split('.');
+    const renamed = Object.entries(RENAMED_PERMISSIONS).reduce((sql, [from, to]) => `replace(${sql}, '"${from}"', '"${to}"')`, column);
+    const removed = REMOVED_PERMISSIONS.map((key) => `'${key}'`).join(', ');
+    return `
+  UPDATE ${table} SET ${column} = ${renamed};
+  UPDATE ${table} SET ${column} = (SELECT json_group_array(value) FROM json_each(${table}.${column}) WHERE value NOT IN (${removed}));
+  `;
+  }),
 ];
 
 export const STATIC_TOKEN_PREFIX = 'fmb_';
